@@ -81,10 +81,10 @@ var selfHostedRunnerPresetOtherLabels = []string{
 
 var defaultRunnerOSCompats = map[string]runnerOSCompat{
 	"ubuntu-slim":            compatUbuntu2404,
-	"ubuntu-latest":          compatUbuntu2404,
-	"ubuntu-latest-4-cores":  compatUbuntu2404,
-	"ubuntu-latest-8-cores":  compatUbuntu2404,
-	"ubuntu-latest-16-cores": compatUbuntu2404,
+	"ubuntu-latest":          compatUbuntu2604,
+	"ubuntu-latest-4-cores":  compatUbuntu2604,
+	"ubuntu-latest-8-cores":  compatUbuntu2604,
+	"ubuntu-latest-16-cores": compatUbuntu2604,
 	"ubuntu-26.04":           compatUbuntu2604,
 	"ubuntu-26.04-arm":       compatUbuntu2604,
 	"ubuntu-24.04":           compatUbuntu2404,

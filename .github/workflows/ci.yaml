@@ -7,7 +7,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, macos-26-intel, windows-11-arm]
-        go: ['1.25', '1.26']
+        go: ['1.26']
     runs-on: ${{ matrix.os }}
     steps:
       - name: Install dependencies on macOS
@@ -19,7 +19,18 @@ jobs:
           pipx install pyflakes
           shellcheck --version
           pyflakes --version
-        if: ${{ runner.os == 'macOS' }}
+        if: ${{ runner.os == 'macOS' && runner.arch == 'ARM64' }}
+      # Homebrew no longer provides bottles for Intel macOS
+      - name: Install dependencies on Intel macOS
+        run: |
+          set -x
+          curl -fsSL https://github.com/koalaman/shellcheck/releases/download/stable/shellcheck-stable.darwin.x86_64.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-stable" >> "$GITHUB_PATH"
+          pipx ensurepath
+          pipx install pyflakes
+          "$RUNNER_TEMP/shellcheck-stable/shellcheck" --version
+          pyflakes --version
+        if: ${{ runner.os == 'macOS' && runner.arch == 'X64' }}
       - name: Install dependencies on Linux
         run: |
           set -x
@@ -30,9 +41,10 @@ jobs:
         if: ${{ runner.os == 'Linux' }}
       - name: Install dependencies on Windows
         run: |
-          winget install --id koalaman.shellcheck --disable-interactivity --accept-package-agreements --accept-source-agreements
+          choco install shellcheck --yes --no-progress
           pip install pyflakes
           pyflakes --version
+        shell: pwsh
         if: ${{ runner.os == 'Windows' }}
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v6

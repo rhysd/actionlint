@@ -36,7 +36,7 @@ func TestRuleRunnerLabelCheckLabels(t *testing.T) {
 		},
 		{
 			what:   "self-hosted all Linux runner labels",
-			labels: []string{"self-hosted", "linux", "ubuntu-24.04", "ubuntu-latest"},
+			labels: []string{"self-hosted", "linux", "ubuntu-26.04", "ubuntu-latest"},
 		},
 		{
 			what:   "self-hosted all macOS runner labels",
@@ -72,7 +72,7 @@ func TestRuleRunnerLabelCheckLabels(t *testing.T) {
 		},
 		{
 			what:   "multiple labels for GH-hosted Linux runner",
-			labels: []string{"ubuntu-latest", "ubuntu-24.04"},
+			labels: []string{"ubuntu-latest", "ubuntu-26.04"},
 		},
 		{
 			what:   "multiple labels for GH-hosted Windows runner",
@@ -109,7 +109,7 @@ func TestRuleRunnerLabelCheckLabels(t *testing.T) {
 		},
 		{
 			what:   "matrix at first label",
-			labels: []string{"${{matrix.os}}", "ubuntu-24.04"},
+			labels: []string{"${{matrix.os}}", "ubuntu-26.04"},
 			matrix: []string{"ubuntu-latest"},
 		},
 		{
