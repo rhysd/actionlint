@@ -270,7 +270,7 @@ func (c *LocalActionsCache) FindMetadata(spec string) (*ActionMetadata, bool, er
 		var m string
 		if te, ok := err.(*yaml.TypeError); ok {
 			if len(te.Errors) == 1 {
-				m = te.Errors[0].Error()
+				m = te.Errors[0]
 			} else {
 				m = strings.ReplaceAll(te.Error(), "\n", "")
 			}
