@@ -12,6 +12,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -47,6 +48,8 @@ type registry struct {
 	// may or may not exist. And they are not listed in action.yml metadata. actionlint cannot check
 	// such outputs and fallback into allowing to set any outputs. (#18)
 	SkipOutputs bool `json:"skip_outputs"`
+	// SkipOutputTags limits dynamic outputs to selected tags when older tags do not support them.
+	SkipOutputTags []string `json:"skip_output_tags"`
 }
 
 func (r *registry) rawURL(tag string) string {
@@ -162,7 +165,7 @@ func (g *gen) fetchRemote() (map[string]*actionlint.ActionMetadata, error) {
 					if req.action.SkipInputs {
 						meta.SkipInputs = true
 					}
-					if req.action.SkipOutputs {
+					if req.action.SkipOutputs || slices.Contains(req.action.SkipOutputTags, req.tag) {
 						meta.SkipOutputs = true
 					}
 					ret <- &fetched{spec: spec, meta: &meta}

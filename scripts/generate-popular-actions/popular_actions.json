@@ -406,7 +406,8 @@
     {
         "slug": "pulumi/actions",
         "tags": ["v1", "v2", "v3", "v4", "v5", "v6"],
-        "next": "v7"
+        "next": "v7",
+        "skip_output_tags": ["v5", "v6"]
     },
     {
         "slug": "pypa/gh-action-pypi-publish",

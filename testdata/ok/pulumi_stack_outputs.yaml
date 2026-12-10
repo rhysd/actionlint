@@ -1,0 +1,21 @@
+name: Pulumi stack outputs
+on: push
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: pulumi/actions@v5
+        id: previous
+        with:
+          command: preview
+          stack-name: example
+      - uses: pulumi/actions@v6
+        id: current
+        with:
+          command: preview
+          stack-name: example
+      - name: Read stack outputs
+        env:
+          SITE_URL: ${{ steps.current.outputs.siteUrl }}
+          BUCKET_NAME: ${{ steps.previous.outputs.bucketName }}
+        run: echo "$SITE_URL $BUCKET_NAME"
