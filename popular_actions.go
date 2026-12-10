@@ -4590,9 +4590,7 @@ var PopularActions = map[string]*ActionMetadata{
 			"upsert":                 {"upsert", false, false, ""},
 			"work-dir":               {"work-dir", false, false, ""},
 		},
-		Outputs: ActionMetadataOutputs{
-			"output": {"output"},
-		},
+		SkipOutputs: true,
 	},
 	"pulumi/actions@v6": {
 		Name: "Pulumi CLI Action",
@@ -4635,9 +4633,7 @@ var PopularActions = map[string]*ActionMetadata{
 			"upsert":                 {"upsert", false, false, ""},
 			"work-dir":               {"work-dir", false, false, ""},
 		},
-		Outputs: ActionMetadataOutputs{
-			"output": {"output"},
-		},
+		SkipOutputs: true,
 	},
 	"pypa/gh-action-pypi-publish@release/v1": {
 		Name: "pypi-publish",
