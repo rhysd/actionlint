@@ -21,3 +21,12 @@ jobs:
     steps:
       # OK: matrix.test is any type
       - run: echo ${{ matrix.test.foo }}
+  include:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - ${{ fromJSON('{"os":"ubuntu-latest"}') }}
+          - ${{ true }}
+    steps:
+      - run: echo ok
