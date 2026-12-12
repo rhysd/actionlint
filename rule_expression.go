@@ -947,7 +947,7 @@ func (rule *RuleExpression) checkMatrix(m *Matrix) *ObjectType {
 
 	for _, combi := range m.Include.Combinations {
 		if combi.Expression != nil {
-			ty := rule.checkOneExpression(m.Include.Expression, "matrix combination at element of include section", "jobs.<job_id>.strategy")
+			ty := rule.checkObjectExpression(combi.Expression, "include", "jobs.<job_id>.strategy")
 			if ty == nil {
 				continue
 			}
