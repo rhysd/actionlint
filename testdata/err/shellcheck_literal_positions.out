@@ -1,0 +1,5 @@
+test.yaml:8:11: shellcheck reported issue in this script: SC2086:info:2:15: Double quote to prevent globbing and word splitting [shellcheck]
+test.yaml:12:11: shellcheck reported issue in this script: SC2086:info:3:6: Double quote to prevent globbing and word splitting [shellcheck]
+test.yaml:13:9: shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+test.yaml:15:9: shellcheck reported issue in this script: SC2086:info:2:6: Double quote to prevent globbing and word splitting [shellcheck]
+test.yaml:16:9: shellcheck reported issue in this script: SC2086:info:2:6: Double quote to prevent globbing and word splitting [shellcheck]

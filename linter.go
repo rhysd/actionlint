@@ -1,6 +1,7 @@
 package actionlint
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -574,6 +575,7 @@ func (l *Linter) check(
 		if l.shellcheck != "" {
 			r, err := NewRuleShellcheck(l.shellcheck, proc)
 			if err == nil {
+				r.sourceLines = bytes.Split(content, []byte{'\n'})
 				rules = append(rules, r)
 			} else {
 				l.log("Rule \"shellcheck\" was disabled:", err)
