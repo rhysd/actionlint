@@ -1,0 +1,20 @@
+on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          printf '%s\n' "hello"
+          printf '%s\n' $TEXT
+      - run: |2-
+          echo "$TEXT"
+
+          echo $TEXT
+      - run: >
+          echo $TEXT
+      - run: "echo hello\necho $TEXT"
+      - run: |
+          echo "${{
+            vars.MESSAGE
+            }}"
+          echo $TEXT
