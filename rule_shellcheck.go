@@ -23,6 +23,7 @@ type RuleShellcheck struct {
 	workflowShell string
 	jobShell      string
 	runnerShell   string
+	sourceLines   [][]byte
 	mu            sync.Mutex
 }
 
@@ -57,7 +58,7 @@ func (rule *RuleShellcheck) VisitStep(n *Step) error {
 		return nil
 	}
 
-	rule.runShellcheck(run.Run.Value, rule.getShellName(run), run.RunPos)
+	rule.runShellcheck(run.Run, rule.getShellName(run), run.RunPos)
 	return nil
 }
 
@@ -160,7 +161,42 @@ func sanitizeExpressionsInScript(src string) string {
 	}
 }
 
-func (rule *RuleShellcheck) runShellcheck(src, shell string, pos *Pos) {
+// literalRunPositions maps non-empty shell script lines back to the YAML
+// lines they came from. Literal blocks preserve line breaks; folded and
+// quoted strings do not reliably do so. Match the source text before using
+// a location, and point to the first text on that line rather than guessing
+// a column from the script seen by ShellCheck.
+func (rule *RuleShellcheck) literalRunPositions(run *String, sanitized string) []Pos {
+	pos := run.Pos
+	if pos == nil || pos.Line <= 0 || pos.Line > len(rule.sourceLines) {
+		return nil
+	}
+	header := []rune(string(rule.sourceLines[pos.Line-1]))
+	if pos.Col <= 0 || pos.Col > len(header) || header[pos.Col-1] != '|' {
+		return nil
+	}
+	// Sanitizing a multiline expression can shift the rest of the script.
+	if strings.Count(run.Value, "\n") != strings.Count(sanitized, "\n") {
+		return nil
+	}
+
+	lines := strings.Split(run.Value, "\n")
+	positions := make([]Pos, len(lines))
+	for i, line := range lines {
+		index := pos.Line + i // First source line after the literal block header
+		if index >= len(rule.sourceLines) {
+			break
+		}
+		raw := strings.TrimSuffix(string(rule.sourceLines[index]), "\r")
+		body := strings.TrimLeft(raw, " ")
+		if body != "" && body == strings.TrimLeft(line, " ") {
+			positions[i] = Pos{Line: index + 1, Col: len(raw) - len(body) + 1}
+		}
+	}
+	return positions
+}
+
+func (rule *RuleShellcheck) runShellcheck(run *String, shell string, pos *Pos) {
 	var sh string
 	if shell == "bash" || shell == "sh" {
 		sh = shell
@@ -172,7 +208,7 @@ func (rule *RuleShellcheck) runShellcheck(src, shell string, pos *Pos) {
 		return // Skip checking this shell script since shellcheck doesn't support it
 	}
 
-	src = sanitizeExpressionsInScript(src)
+	src := sanitizeExpressionsInScript(run.Value)
 	rule.Debug("%s: Run shellcheck for %s script:\n%s", pos, sh, src)
 
 	// Reasons to exclude the rules:
@@ -215,20 +251,20 @@ func (rule *RuleShellcheck) runShellcheck(src, shell string, pos *Pos) {
 			return nil
 		}
 
+		positions := rule.literalRunPositions(run, src)
+
 		// Synchronize rule.Errorf calls
 		rule.mu.Lock()
 		defer rule.mu.Unlock()
-		// It's better to show source location in the script as position of error, but it's not
-		// possible easily. YAML has multiple block styles with '|', '>', '|+', '>+', '|-', '>-'. Some
-		// of them remove indentation and/or blank lines. So restoring source position in block string
-		// is not possible. Sourcemap is necessary to do it.
-		// Instead, actionlint shows position of 'run:' as position of error. And separately show
-		// location in script which is reported by shellcheck in error message.
 		for _, err := range errs {
-			// Consider the first line is setup for running shell which was implicitly added for better check
+			// The first line is the shell setup added above.
 			line := err.Line - 1
+			p := pos
+			if line > 0 && line <= len(positions) && positions[line-1].Line > 0 {
+				p = &positions[line-1]
+			}
 			msg := strings.TrimSuffix(err.Message, ".") // Trim period aligning style of error message
-			rule.Errorf(pos, "shellcheck reported issue in this script: SC%d:%s:%d:%d: %s", err.Code, err.Level, line, err.Column, msg)
+			rule.Errorf(p, "shellcheck reported issue in this script: SC%d:%s:%d:%d: %s", err.Code, err.Level, line, err.Column, msg)
 		}
 
 		return nil
