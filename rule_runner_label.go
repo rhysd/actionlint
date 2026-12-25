@@ -217,6 +217,12 @@ func (rule *RuleRunnerLabel) verifyRunnerLabel(label *String) runnerOSCompat {
 		}
 	}
 
+	// Key-value labels are used by some self-hosted runner providers to
+	// describe runner attributes in addition to the preset labels.
+	if key, value, ok := strings.Cut(l, "="); ok && key != "" && value != "" {
+		return compatInvalid
+	}
+
 	rule.Errorf(
 		label.Pos,
 		"label %q is unknown. available labels are %s. if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file",

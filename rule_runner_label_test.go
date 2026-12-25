@@ -93,6 +93,14 @@ func TestRuleRunnerLabelCheckLabels(t *testing.T) {
 			known:  []string{"INSTANCE_TYPE=*", "some-base-prefix:size=*&cpu=?"},
 		},
 		{
+			what:   "key-value label",
+			labels: []string{"runner=64cpu-linux-x64"},
+		},
+		{
+			what:   "runs-on key-value labels",
+			labels: []string{"runs-on=${{ github.run_id }}", "runner=64cpu-linux-x64"},
+		},
+		{
 			what:   "some character is escaped in user-defined label patterns",
 			labels: []string{`linux-[arch]`},
 			known:  []string{`*-\[*]`},
