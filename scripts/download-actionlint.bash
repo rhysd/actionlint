@@ -115,14 +115,16 @@ url="https://github.com/rhysd/actionlint/releases/download/v${version}/${file}"
 
 echo "Downloading ${url} with curl"
 
+tempdir="$(mktemp -d)"
+trap 'rm -r "$tempdir"' EXIT
+archive="$tempdir/$file"
+curl --fail -L -o "$archive" "$url"
+
 if [[ "$os" == "windows" ]]; then
-    tempdir="$(mktemp -d actionlint.XXXXXXXXXXXXXXXX)"
-    curl -L -o "$tempdir/tmp.zip" "${url}"
-    unzip "$tempdir/tmp.zip" actionlint.exe -d "$target_dir"
-    rm -r "$tempdir"
+    unzip "$archive" actionlint.exe -d "$target_dir"
     exe="$target_dir/actionlint.exe"
 else
-    curl -L "${url}" | tar xvz -C "$target_dir" actionlint
+    tar xvzf "$archive" -C "$target_dir" actionlint
     exe="$target_dir/actionlint"
 fi
 

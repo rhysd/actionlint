@@ -73,8 +73,11 @@ if bash "$script" './this/dir/does/not/exist'; then
     echo "FAIL: Directory which does not exist at the first argument did not cause any error" >&2
     ((fails++))
 fi
-if bash "$script" '999999999999999999.9.9'; then
-    echo "FAIL: Unknown version at the first argument did not cause any error" >&2
+unknown_version_output="$(bash "$script" '999999999999999999.9.9' 2>&1)"
+unknown_version_status="$?"
+if [[ "$unknown_version_status" != 22 || "$unknown_version_output" != *'curl: (22)'* ]]; then
+    echo "FAIL: Unknown version should report an HTTP download error (curl exit 22)" >&2
+    echo "$unknown_version_output" >&2
     ((fails++))
 fi
 
