@@ -21,6 +21,7 @@ type RuleExpression struct {
 	RuleBase
 	matrixTy         *ObjectType
 	stepsTy          *ObjectType
+	stepVars         map[string]ExprType
 	needsTy          *ObjectType
 	secretsTy        *ObjectType
 	inputsTy         *ObjectType
@@ -40,6 +41,7 @@ func NewRuleExpression(actionsCache *LocalActionsCache, workflowCache *LocalReus
 		},
 		matrixTy:         nil,
 		stepsTy:          nil,
+		stepVars:         nil,
 		needsTy:          nil,
 		secretsTy:        nil,
 		inputsTy:         nil,
@@ -273,6 +275,7 @@ func (rule *RuleExpression) VisitJobPost(n *Job) error {
 
 	rule.matrixTy = nil
 	rule.stepsTy = nil
+	rule.stepVars = nil
 	rule.needsTy = nil
 
 	return nil
@@ -772,12 +775,11 @@ func (rule *RuleExpression) exprError(err *ExprError, lineBase, colBase int) {
 	rule.Error(pos, err.Message)
 }
 
-func (rule *RuleExpression) checkSemanticsOfExprNode(expr ExprNode, line, col int, checkUntrusted bool, workflowKey string) (ExprType, bool) {
-	var v []string
-	if rule.config != nil {
-		v = rule.config.ConfigVariables
+func (rule *RuleExpression) setContextTypes(c *ExprSemanticsChecker) {
+	if rule.stepVars != nil {
+		c.vars = rule.stepVars
+		return
 	}
-	c := NewExprSemanticsChecker(checkUntrusted, v)
 	if rule.matrixTy != nil {
 		c.UpdateMatrix(rule.matrixTy)
 	}
@@ -799,6 +801,20 @@ func (rule *RuleExpression) checkSemanticsOfExprNode(expr ExprNode, line, col in
 	if rule.jobsTy != nil {
 		c.UpdateJobs(rule.jobsTy)
 	}
+	// VisitStep updates the steps object in place, including for dynamic IDs.
+	// Reuse the context types until this job's outputs have been checked.
+	if rule.stepsTy != nil {
+		rule.stepVars = c.vars
+	}
+}
+
+func (rule *RuleExpression) checkSemanticsOfExprNode(expr ExprNode, line, col int, checkUntrusted bool, workflowKey string) (ExprType, bool) {
+	var v []string
+	if rule.config != nil {
+		v = rule.config.ConfigVariables
+	}
+	c := NewExprSemanticsChecker(checkUntrusted, v)
+	rule.setContextTypes(c)
 	if workflowKey != "" {
 		ctx, sp := WorkflowKeyAvailability(workflowKey)
 		if len(ctx) == 0 {
