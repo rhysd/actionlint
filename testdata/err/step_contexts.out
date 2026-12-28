@@ -1,0 +1,2 @@
+/test\.yaml:14:25: context "runner" is not allowed here\. no context is available here\. .+ \[expression\]/
+test.yaml:22:24: property "compile" is not defined in object type {} [expression]

@@ -1,0 +1,22 @@
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.compile.outcome }}
+    steps:
+      - id: compile
+        name: Build ${{ github.sha }}
+        run: make
+      - run: echo "${{ steps.compile.outcome }}"
+      # The dynamic ID is invalid, but should not cause a second error on lookup.
+      - id: package-${{ runner.os }}
+        run: make package
+      - run: echo "${{ steps.package-Linux.outcome }}"
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test ${{ needs.build.outputs.status }}
+        run: echo "${{ steps.compile.outcome }}"
