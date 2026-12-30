@@ -360,7 +360,9 @@ Please see [super-linter/super-linter#1852](https://github.com/super-linter/supe
 [pre-commit][] is a framework for managing and maintaining multi-language Git pre-commit hooks. actionlint is available as a
 pre-commit hook to check workflow files in `.github/workflows/` directory.
 
-Add this to your `.pre-commit-config.yaml` in your repository:
+By default, the `actionlint` hook runs [shellcheck](checks.md#check-shellcheck-integ) only if it is available on
+`PATH`. To use the same version locally and in CI, add [go-shellcheck](https://github.com/wasilibs/go-shellcheck)
+to the hook's `additional_dependencies` in `.pre-commit-config.yaml`.
 
 ```yaml
 ---
@@ -369,6 +371,8 @@ repos:
     rev: v1.7.12
     hooks:
       - id: actionlint
+        additional_dependencies:
+          - github.com/wasilibs/go-shellcheck/cmd/shellcheck@v0.11.1
 ```
 
 As alternatives to `actionlint` hook, `actionlint-docker` or `actionlint-system` hooks are available.
